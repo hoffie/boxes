@@ -52,18 +52,20 @@ class WineSpiceRack(Boxes):
         self.rectangularWall(x/2, h, "ffee", move="down mirror", label="back_right", callback=[partial(self.generate_glass_holes, back=True)])
         self.rectangularWall(x/2, y + basebacky + basefronty, "eFee", move="down", label="base_left", callback=[partial(self.generate_base_finger_holes)])
         self.rectangularWall(x/2, y + basebacky + basefronty, "efee", move="down mirror", label="base_right", callback=[partial(self.generate_base_finger_holes)])
-        self.rectangularWall(y, h/2, "ffef", move="down", label="side_left")
-        self.rectangularWall(y, h/2, "ffef", move="down", label="side_right")
+        self.rectangularWall(y, h/5*3, "ffef", move="down", label="side_left")
+        self.rectangularWall(y, h/5*3, "ffef", move="down", label="side_right")
 
     def generate_glass_holes(self, back=False):
         rows = 4
         columns = 11
         d = 44
+        extra_y_outer_space = 5
         if back:
             d += 1
         x_width = d + (self.x - columns * d) / (columns+1)
-        y_width = d + (self.h - rows * d) / (rows+2)
+        y_width = d + (self.h - 2 * extra_y_outer_space - rows * d) / (rows+2)
         skip = [(3, 0), (3, 10)]
+        extra_circle = [(3, 1), (2, 0), (2, 1)]
         for row in range(rows):
             real_columns = columns
             extra_x_width = 0
@@ -71,14 +73,12 @@ class WineSpiceRack(Boxes):
                 extra_x_width = x_width/2
                 real_columns -= 1
             for column in range(math.ceil(real_columns / 2)):
-                print((row, column))
                 if (row, column) not in skip:
-                    self.circle(x_width - d/2 + x_width * column + extra_x_width, y_width - d/2 + y_width * row, d/2)
+                    self.circle(x_width - d/2 + x_width * column + extra_x_width, extra_y_outer_space + y_width - d/2 + y_width * row, d/2)
+                    if (row, column) in extra_circle:
+                        self.circle(x_width - d/2 + x_width * column + extra_x_width, extra_y_outer_space + y_width - d/2 + y_width * row, d/2 + (x_width-d))
 
-        self.fingerHolesAt(self.thickness, 0, self.adjustSize(self.h, False)/2, 90)
-
-        self.moveTo(0, (rows - 2) * y_width)
-        self.curveTo(0, 0, -10, 70, x_width*2+5, 96)
+        self.fingerHolesAt(self.thickness, 0, self.adjustSize(self.h, False)/5*3, 90)
 
     def generate_base_finger_holes(self):
         self.fingerHolesAt(0, self.adjustSize(self.basebacky, False), self.adjustSize(self.x, False)/2, 0)
